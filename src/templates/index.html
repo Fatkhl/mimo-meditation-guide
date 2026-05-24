@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧘 MiMo Meditation Guide</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: linear-gradient(135deg, #a18cd1, #fbc2eb); min-height: 100vh; color: #333; }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+        .header { text-align: center; padding: 40px 20px; color: white; }
+        .header h1 { font-size: 2.5em; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .card { background: white; border-radius: 16px; padding: 30px; margin-bottom: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 6px; color: #7c3aed; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px 16px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 1em; }
+        .form-group input:focus { outline: none; border-color: #a18cd1; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .mood-selector { display: flex; flex-wrap: wrap; gap: 10px; }
+        .mood-btn { padding: 10px 18px; border-radius: 20px; border: 2px solid #e0e0e0; cursor: pointer; transition: all 0.2s; background: white; font-size: 1em; }
+        .mood-btn:hover, .mood-btn.active { border-color: #7c3aed; background: #ede9fe; }
+        .slider-container { display: flex; align-items: center; gap: 16px; }
+        .slider-container input[type="range"] { flex: 1; accent-color: #7c3aed; }
+        .btn { background: linear-gradient(135deg, #a18cd1, #7c3aed); color: white; border: none; padding: 14px 32px; border-radius: 10px; font-size: 1.1em; font-weight: 700; cursor: pointer; width: 100%; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 20px rgba(124,58,237,0.3); }
+        .script-box { background: #f5f3ff; padding: 24px; border-radius: 12px; border-left: 4px solid #7c3aed; white-space: pre-wrap; line-height: 1.8; font-size: 1.05em; }
+        .affirmation { background: #fdf4ff; padding: 12px 16px; border-radius: 10px; margin-bottom: 8px; font-style: italic; color: #7c3aed; }
+        .breathing-card { background: #ecfdf5; padding: 16px; border-radius: 10px; margin-top: 12px; }
+        .loading { text-align: center; padding: 40px; }
+        .spinner { border: 4px solid #e0e0e0; border-top: 4px solid #7c3aed; border-radius: 50%; width: 50px; height: 50px; animation: spin 1s linear infinite; margin: 0 auto 16px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .footer { text-align: center; color: rgba(255,255,255,0.6); padding: 30px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧘 MiMo Meditation Guide</h1>
+            <p>Personalized meditation, breathing exercises & affirmations</p>
+        </div>
+
+        <div class="card">
+            <h2 style="margin-bottom:16px;color:#7c3aed;">😊 How are you feeling?</h2>
+            <div class="form-group">
+                <div class="mood-selector">
+                    <span class="mood-btn" onclick="selectMood(this,'calm')">😌 Calm</span>
+                    <span class="mood-btn" onclick="selectMood(this,'happy')">😊 Happy</span>
+                    <span class="mood-btn" onclick="selectMood(this,'stressed')">😫 Stressed</span>
+                    <span class="mood-btn active" onclick="selectMood(this,'anxious')">😰 Anxious</span>
+                    <span class="mood-btn" onclick="selectMood(this,'sad')">😢 Sad</span>
+                    <span class="mood-btn" onclick="selectMood(this,'angry')">😠 Angry</span>
+                    <span class="mood-btn" onclick="selectMood(this,'tired')">😴 Tired</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Stress Level: <span id="stressVal">5</span>/10</label>
+                <div class="slider-container">
+                    <span>😊</span><input type="range" id="stress" min="1" max="10" value="5" oninput="document.getElementById('stressVal').textContent=this.value"><span>😫</span>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Duration (minutes)</label>
+                    <select id="duration"><option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select>
+                </div>
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="type"><option value="guided" selected>Guided</option><option value="breathing">Breathing</option><option value="body_scan">Body Scan</option><option value="visualization">Visualization</option><option value="loving_kindness">Loving Kindness</option></select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label><input type="checkbox" id="sleepStory"> Include Sleep Story</label>
+            </div>
+            <button class="btn" id="genBtn" onclick="generate()">🕊️ Begin Session</button>
+        </div>
+
+        <div id="loadingCard" class="card loading" style="display:none;">
+            <div class="spinner"></div>
+            <p style="color:#7c3aed;">Preparing your meditation...</p>
+        </div>
+
+        <div id="resultCard" style="display:none;"></div>
+        <div class="footer">Powered by MiMo V2.5 • Xiaomi MiMo 100T Developer Challenge</div>
+    </div>
+
+    <script>
+    let selectedMood = 'anxious';
+    function selectMood(el, mood) { document.querySelectorAll('.mood-btn').forEach(b=>b.classList.remove('active')); el.classList.add('active'); selectedMood = mood; }
+
+    async function generate() {
+        const btn = document.getElementById('genBtn'); btn.disabled = true; btn.textContent = '⏳ Preparing...';
+        document.getElementById('loadingCard').style.display = 'block';
+        document.getElementById('resultCard').style.display = 'none';
+        try {
+            const resp = await fetch('/api/generate', {
+                method: 'POST', headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({ mood: selectedMood, stress_level: parseInt(document.getElementById('stress').value), duration: parseInt(document.getElementById('duration').value), type: document.getElementById('type').value, include_sleep_story: document.getElementById('sleepStory').checked })
+            });
+            const data = await resp.json();
+            document.getElementById('loadingCard').style.display = 'none';
+            renderResults(data);
+            document.getElementById('resultCard').style.display = 'block';
+        } catch(e) { document.getElementById('loadingCard').style.display = 'none'; alert('Error: '+e.message); }
+        btn.disabled = false; btn.textContent = '🕊️ Begin Session';
+    }
+
+    function renderResults(data) {
+        const div = document.getElementById('resultCard');
+        let html = '';
+        html += `<div class="card"><h2 style="color:#7c3aed;">📜 Your Meditation Script</h2><div class="script-box">${(data.meditation_script||'').replace(/\n/g,'<br>')}</div></div>`;
+        if (data.breathing_exercise && data.breathing_exercise.name) {
+            html += `<div class="card breathing-card"><h3>🫁 ${data.breathing_exercise.name}</h3>${(data.breathing_exercise.steps||[]).map((s,i)=>'<p>'+(i+1)+'. '+s+'</p>').join('')}<p style="margin-top:8px;color:#666;">Duration: ${data.breathing_exercise.duration_minutes||3} minutes</p></div>`;
+        }
+        if (data.affirmations && data.affirmations.length) {
+            html += `<div class="card"><h3 style="color:#7c3aed;">✨ Affirmations</h3>${data.affirmations.map(a=>'<div class="affirmation">🌟 "'+a+'"</div>').join('')}</div>`;
+        }
+        if (data.sleep_story) {
+            html += `<div class="card" style="background:#fdf4ff;"><h3 style="color:#7c3aed;">🌙 Sleep Story</h3><div class="script-box">${data.sleep_story.replace(/\n/g,'<br>')}</div></div>`;
+        }
+        if (data.tips && data.tips.length) {
+            html += `<div class="card"><h3 style="color:#7c3aed;">💡 Tips</h3>${data.tips.map(t=>'<p style="padding:6px 0;">• '+t+'</p>').join('')}</div>`;
+        }
+        div.innerHTML = html;
+    }
+    </script>
+</body>
+</html>
